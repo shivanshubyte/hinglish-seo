@@ -1,5 +1,7 @@
 # hinglish-keywords
 
+[![test](https://github.com/shivanshubyte/hinglish-seo/actions/workflows/test.yml/badge.svg)](https://github.com/shivanshubyte/hinglish-seo/actions/workflows/test.yml)
+
 People in India type the same search many ways: `ghar ka khana`, `ghar ka khaana`, `घर का खाना`.
 Keyword tools list these as separate rows. This one joins them, drops irrelevant keywords, and
 tells a business which web pages to build.
@@ -7,6 +9,20 @@ tells a business which web pages to build.
 ```
 28 keywords -> 21 unique searches -> 2 pages
 ```
+
+<img src="docs/report.png" width="600" alt="Example report: a Tiffin service page with sections for prices, location and ordering, and the searches for each one">
+
+## What testing it showed
+
+- **A second test told a different story.** The first test gave 88% recall. A new one, made from real
+  Google suggestions, gave 54%. Both are published below. The new labels
+  were committed before scoring.
+- **100% precision hid wrong joins.** The test files had no traps such as `butter` / `better`, so an
+  audit looked for them. Each fix has a test.
+- **Real data broke the design.** A trial with 357 Google suggestions for a sweet shop gave 163 web
+  pages. Grouping by product brought that down to 19.
+- **Fixing typos can do harm.** Joining every word that is one letter off would change 755 real words,
+  such as `horse` to `house`. The tool checks that a word is not real before it changes it.
 
 ## Try it
 
@@ -84,10 +100,10 @@ Read these numbers with care:
 ## How it works
 
 1. **Romanize.** Hindi script becomes Roman letters, without the silent "a" (`कमरा` → `kamra`).
-2. **Fold.** Spellings that sound alike get one key (`sabzi`, `sabji` → `sabji`). Known English
+2. **Fix typos.** `tifin` becomes `tiffin`, unless the word is a real English or Hindi word itself.
+3. **Fold.** Spellings that sound alike get one key (`sabzi`, `sabji` → `sabji`). Known English
    words are left alone, so `sale` and `sell` stay apart.
-3. **Join.** Long words that differ by one inner vowel are merged (`mehndi`, `mehandi`).
-4. **Fix typos.** `tifin` joins `tiffin`, unless the word is a real English or Hindi word itself.
+4. **Join.** Long words that differ by one inner vowel are merged (`mehndi`, `mehandi`).
 5. **Filter.** Each keyword is marked keep, check or remove, with a reason.
 6. **Group.** Each `--seed` is a product and gets one page, with sections for prices, location and
    ordering. A theme such as `rakhi` or `box` gets its own page if at least 3 searches mention it.

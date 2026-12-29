@@ -3,8 +3,9 @@
 A Python tool that joins different spellings of Hindi and Hinglish search keywords, then tells a
 business which web pages to build.
 
-The owner has two goals: a strong GitHub project for a resume, and keyword reports to sell to local
-businesses. They need to be able to explain every part of this project in an interview.
+This is a portfolio project, built to practise industry-level work: tests, honest evaluation, clear
+docs and automatic checks. It is not a product, and reports are not sold. The owner needs to be able to
+explain every part of it in an interview.
 
 Read `docs/PLAN.md` for the current task.
 

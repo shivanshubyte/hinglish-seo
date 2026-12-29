@@ -68,7 +68,7 @@ Added on 30 December 2026: `--search` shows a word's spellings and the matching 
 ## [x] 4. Make a practice report and review it
 
 On 30 December 2026 the project owner chose to skip Google Keyword Planner for now and to review a
-practice report first. Showing it to a real shop owner is now task 8.
+practice report instead.
 
 **Result:** a sweet-shop report for Delhi, made from 357 Google suggestions with no search counts. It is
 stored outside this repository. The project owner asked for these changes:
@@ -99,22 +99,17 @@ typos in them, so the rule was also checked on other text:
 - 19,171 different words from the manuals and Python code on a Mac: 11 changed, mostly code names.
   `stats` was a real mistake and is now protected.
 
-## [ ] 7. Get it ready for a resume
+## [ ] 7. Get it ready to present
 
 **Done when:**
-- The README has a picture of a report made from example data.
-- The owner can explain the pipeline, precision, recall and the unseen test set without notes.
-- The resume line uses only numbers that `run_eval.py` can reproduce.
+- [x] The README has a picture of a report made from example data.
+- [x] The resume lines use only numbers that the project can reproduce.
+- [ ] The owner can explain the pipeline, precision, recall and the unseen test set without notes.
 
-## [ ] 8. Show the report to a real shop owner
+## Not planned
 
-Use a Google Keyword Planner export if possible, so the report has search counts.
-
-**Done when:**
-- A business owner has read the report and given feedback.
-- The three most useful changes they asked for are written in this file, and made.
-- The client's files are stored outside this repository.
-- The project owner is happy to charge for the report.
+Showing reports to real shop owners, or selling them. On 30 December 2026 the owner decided that this
+is a portfolio project, not a product.
 
 ## Later
 
