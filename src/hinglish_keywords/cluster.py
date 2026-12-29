@@ -62,7 +62,11 @@ def _skeleton(key: str) -> str:
 
 
 def _one_inner_vowel_apart(a: str, b: str) -> bool:
-    """True for mehndi/mehandi. False for kapda/kapde, where the end differs."""
+    """True for mehndi/mehandi. False for kapda/kapde, where the end differs.
+
+    An extra vowel must sit between consonants, so ladkio (girls) and ladko (boys)
+    stay apart.
+    """
     if a[-1] != b[-1] or a[0] != b[0]:
         return False
     if len(a) == len(b):
@@ -71,7 +75,8 @@ def _one_inner_vowel_apart(a: str, b: str) -> bool:
     if len(a) > len(b):
         a, b = b, a
     return len(b) - len(a) == 1 and any(
-        b[i] in VOWELS and b[:i] + b[i + 1:] == a for i in range(1, len(b) - 1)
+        b[i] in VOWELS and not {b[i - 1], b[i + 1]} & VOWELS and b[:i] + b[i + 1:] == a
+        for i in range(1, len(b) - 1)
     )
 
 

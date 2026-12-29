@@ -17,7 +17,7 @@ floor flower flowers food foot for form frame free fresh fridge from full furnit
 garden gas gift gifts girl girls glass gold good green groom grocery gym hair haircut
 half hall hand head health heater hill home hospital hostel hot hotel house how ice idea
 ideas in india indian insurance interior internet is iron jacket jeans jewellery jewelry
-job jobs kids kit kitchen lab lace ladies lamp laptop leather led lehenga lens less light
+job jobs kids kit kitchen lab lace ladies lamp laptop leather led lens less light
 lights list loan local logo long low lunch machine maid makeup making man manufacturer
 marble market marriage mattress medical medicine meeting men menu mess metal mini mobile
 model modern money monthly motor movie music nail name near new night number nurse of
@@ -33,6 +33,15 @@ teacher tempo test tiffin tile tiles time to today tool tools top tour toy toys 
 transport travel tree trip truck tuition tv two tyre uniform used van vehicle video view
 wall wallpaper wash washing watch water wedding weight white wholesale wife window winter
 with woman women wood wooden work world year yoga young
+
+better biscuit bitter bottle bowl bread broker bucket butter button cabinet carpet carton cheese
+chocolate copper counter curtain cutter dealer desk dresses filter finance frames furnace garage
+glasses glove gloves grinder guitar helmet jeep juice juicer kettle ladder letter litter locker
+mask meter mirror mixer necklace needle normal oven packet painting pasta pencil petal petrol
+pillow pipe plate plumbing pocket poster powder printer pump rack robber roller rubber
+sandal sandals sheep sheet ship slipper slippers sleeper sleepers socks spare speaker spray
+stand sticker stickers stove strap sugar supplier syrup tablet tablets ticket tickets towel tray
+trouser trousers umbrella vine wallet welding wheel wine wire zip
 """.split())
 
 # Irregular spellings that sound rules cannot join. Value is the shared key.
@@ -42,7 +51,9 @@ _ALIAS_GROUPS = {
     "nahi": "nahi nahin nhi nahee nahii nehi",
     "yaha": "yaha yahan yahaan yahaa",
     "kaha": "kaha kahan kahaan kahaa",
-    "kya": "kya kia kyaa",
+    "kya": "kya kyaa",
+    "khansi": "khansi khasi khaansi khaasi khaansee",
+    "gaon": "gaon gaanv gaav ganv gaanw gaaon",
     "aur": "aur or",
     "ke": "ke k",
     "ki": "ki kee",
@@ -66,9 +77,16 @@ DISTINCT = {
     "din": "din", "deen": "deen",        # day / faith
     "pata": "pata", "patta": "patta",    # address / leaf
     "mel": "mel", "mail": "mail",
+    "gana": "gana", "ganna": "ganna", "ganne": "ganne",  # song / sugarcane
+    "kia": "kia", "kiya": "kiya",        # car brand / did
+    "logon": "logon",                    # people, not an English "logo"
 }
 
-# English words commonly written in Devanagari (written without the nukta dot).
+# "main" is usually Hindi (in, I). Before these words it is English: "main door".
+AFTER_ENGLISH_MAIN = frozenset("door doors gate gates road switch line course".split())
+
+# Words whose Devanagari form the sound rules get wrong, mostly English ones.
+# Written without the nukta dot.
 LOANWORDS = {
     "मोबाइल": "mobile", "मोबाईल": "mobile", "फोन": "phone", "प्राइस": "price",
     "रेट": "rate", "ऑनलाइन": "online", "केक": "cake", "होटल": "hotel",
@@ -80,6 +98,23 @@ LOANWORDS = {
     "साइकिल": "cycle", "बाइक": "bike", "कार": "car", "लैपटॉप": "laptop",
     "स्कूल": "school", "बेस्ट": "best", "कार्ड": "card", "बिजनेस": "business",
     "मशीन": "machine", "सूट": "suit", "कोर्स": "course", "लोन": "loan",
+    "फ्रिज": "fridge", "मेकअप": "makeup", "ड्रेस": "dress", "ऑर्डर": "order", "आर्डर": "order",
+    "ब्लाउज": "blouse", "रिपेयर": "repair", "रिपेयरिंग": "repairing", "हॉस्पिटल": "hospital",
+    "टैबलेट": "tablet", "टेबलेट": "tablet", "सिरप": "syrup", "क्रीम": "cream", "शैंपू": "shampoo",
+    "शैम्पू": "shampoo", "ऑयल": "oil", "हेयर": "hair", "स्टाइल": "style", "फैशन": "fashion",
+    "जिम": "gym", "योगा": "yoga", "ऐप": "app", "एप": "app", "क्लास": "class", "ट्यूशन": "tuition",
+    "टीचर": "teacher", "एग्जाम": "exam", "कॉलेज": "college", "हॉस्टल": "hostel", "रूम": "room",
+    "किचन": "kitchen", "बेड": "bed", "सोफा": "sofa", "टेबल": "table", "अलमीरा": "almirah",
+    "पेंट": "paint", "प्लंबर": "plumber", "इलेक्ट्रिशियन": "electrician", "वाशिंग": "washing",
+    "कूलर": "cooler", "गैस": "gas", "टीवी": "tv", "कैमरा": "camera", "चार्जर": "charger",
+    "बैटरी": "battery", "टायर": "tyre", "ट्रक": "truck", "स्कूटी": "scooty", "टैक्सी": "taxi",
+    "ट्रेन": "train", "टिकट": "ticket", "पिज्जा": "pizza", "रेस्टोरेंट": "restaurant",
+    "बेकरी": "bakery", "जूस": "juice", "चॉकलेट": "chocolate", "बर्थडे": "birthday",
+    "पार्टी": "party", "गिफ्ट": "gift", "वेडिंग": "wedding", "ज्वेलरी": "jewelry",
+    "जींस": "jeans", "शर्ट": "shirt", "जैकेट": "jacket", "बैग": "bag", "इंश्योरेंस": "insurance",
+    "बैंक": "bank", "ऑफिस": "office", "कंपनी": "company", "ट्रेनिंग": "training",
+    "इंटरनेट": "internet", "कंप्यूटर": "computer", "प्रिंटर": "printer", "वीडियो": "video",
+    "नंबर": "number", "नम्बर": "number", "लोगो": "logo", "लोगों": "logon",
     "नियर": "near", "मी": "me", "बिल": "bill", "मोटर": "motor",
 }
 

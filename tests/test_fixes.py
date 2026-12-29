@@ -177,6 +177,7 @@ def test_unfinished_test_file_is_not_scored(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr("sys.argv", ["run_eval.py"])
     monkeypatch.setattr(run_eval, "HERE", tmp_path)
     monkeypatch.setattr(run_eval, "FILES", ("holdout2",))
+    monkeypatch.setattr(run_eval, "MINIMUMS", {})  # a new file has no minimum yet
     assert run_eval.main() == 0
     assert "not scored" in capsys.readouterr().out
 

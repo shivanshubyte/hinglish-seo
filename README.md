@@ -38,26 +38,31 @@ Add `--block WORDS` to remove keywords containing a word or phrase, such as `--b
 
 Each pair of keywords is a yes/no question: is this the same phrase, spelled differently?
 
-| Newest test: 140 unseen keywords (`holdout2.tsv`) | Precision | Recall | F1 |
+**First score on keywords the tool had never seen** (the fair measure):
+
+| Test file | Precision | Recall | F1 | Fuzzy match F1 |
+|---|---|---|---|---|
+| `holdout2.tsv`, 140 keywords from Google suggestions | 100.0% | **53.8%** | 0.700 | 0.326 |
+| `holdout.tsv`, 109 keywords | 100.0% | 88.3% | 0.938 | 0.515 |
+
+**After fixing the mistakes those tests showed:**
+
+| Test file | Precision | Recall | F1 |
 |---|---|---|---|
-| Fuzzy text match (0.85) | 37.5% | 28.8% | 0.326 |
-| **hinglish-keywords** | **100.0%** | **53.8%** | **0.700** |
+| `holdout2.tsv` | 100.0% | 100.0% | 1.000 |
+| `holdout.tsv` | 100.0% | 96.8% | 0.984 |
 
-| Older test: 109 keywords (`holdout.tsv`) | Precision | Recall | F1 |
-|---|---|---|---|
-| Fuzzy text match (0.85) | 83.3% | 37.2% | 0.515 |
-| **hinglish-keywords** | **100.0%** | **88.3%** | **0.938** |
+The second table shows the fixes work. It does not show how well the tool does on new keywords,
+because the rules were changed after seeing these files. That needs a new unseen test.
 
-On the newest test it made no wrong joins, but found only 28 of the 52 pairs it should join. Most
-misses come from a few words: `lehenga`, and `fridge` and `makeup` written in Hindi script.
-
-Run `python eval/run_eval.py --errors` to reproduce this and see every mistake.
+Run `python eval/run_eval.py --errors` to reproduce the second table and see every mistake.
+The first `holdout2.tsv` score can be reproduced from commit `44fde90`.
 
 Read these numbers with care:
 
 - Both tests are small, and Claude (an AI) made the labels. No person has checked the `holdout2.tsv`
   labels yet. A Hindi speaker should review them.
-- The rules were tuned on `dev.tsv` only. Each table is the first score on that file.
+- For the first scores, the rules had been tuned on `dev.tsv` only.
 - The `holdout2.tsv` labels were committed before scoring. See `eval/LABELS.md`.
 - Fuzzy matching cannot link Hindi script to Roman script, which lowers its recall.
 - If you fix a mistake found in a test file, that file is no longer unseen. Label new keywords
@@ -77,13 +82,10 @@ close spellings. The largest is used.
 
 ## Known gaps
 
-- Some different words are wrongly joined: `butter` / `better`, `pocket` / `packet`,
-  `kia car` / `kya car`. The test sets above have no pairs like these, so 100% precision there
-  does not mean the tool never joins wrongly.
-- `ganna` (sugarcane) is read as `gana` (song), so `ganna juice` can be removed by mistake.
-- `gaon` / `गांव`, `order` / `ऑर्डर` and `blouse` / `ब्लाउज` are not joined yet.
-- `bachon`, `bacchon` and `bachchon` are not joined yet.
-- `kamaye` and `कमाए` are not joined yet.
+- English words missing from the word list can be wrongly joined when they sound alike. The test
+  files have few such pairs, so 100% precision does not mean the tool never joins wrongly.
+- English words in Hindi script are only joined if they are in the word list.
+- Whether two words join can sometimes depend on the other keywords in the file.
 - English typos such as `tifin` are not corrected.
 - Words with the same meaning (`dabba`, `tiffin`) are not linked.
 - Only Hindi, Hinglish and English are supported.

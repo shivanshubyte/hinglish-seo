@@ -28,7 +28,7 @@ from hinglish_keywords.cluster import Keyword, merge_variants  # noqa: E402
 
 FILES = ("dev", "holdout", "holdout2")
 # Lowest allowed precision and recall. Raise these when the tool improves.
-MINIMUMS = {"dev": (1.0, 1.0), "holdout": (1.0, 0.88)}
+MINIMUMS = {"dev": (1.0, 1.0), "holdout": (1.0, 0.96), "holdout2": (1.0, 1.0)}
 # Do not score the new test set until it is big enough to be finished.
 NEEDED = {"holdout2": 100}
 

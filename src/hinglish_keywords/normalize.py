@@ -14,7 +14,7 @@ import re
 import unicodedata
 from functools import lru_cache
 
-from .lexicon import ALIASES, DISTINCT, ENGLISH, LOANWORDS
+from .lexicon import AFTER_ENGLISH_MAIN, ALIASES, DISTINCT, ENGLISH, LOANWORDS
 
 CONSONANTS = {
     "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "n",
@@ -111,7 +111,9 @@ _FOLDS = [
     (r"ay$", "ai"),                          # chay -> chai
     (r"(?<=[b-df-hj-np-tv-xz])y$", "i"),
     (r"(?<=[a-z]{3})en$", "e"),              # karen -> kare
-    (r"ion$", "io"),                         # ladkiyon -> ladkio
+    (r"(?<=[a-z]{2})on$", "o"),              # balon -> balo
+    (r"(?<=a)y(?=e$)", ""),                  # kamaye -> kamae
+    (r"(?<=[b-df-hj-np-tv-z])a(?=ha?[b-df-gj-np-tv-z])", "e"),  # pahle -> pehle
 ]
 FOLDS = [(re.compile(pattern), repl) for pattern, repl in _FOLDS]
 
@@ -130,7 +132,8 @@ def word_key(word: str) -> str:
         composed = unicodedata.normalize("NFC", word).replace(NUKTA, "")
         if composed in LOANWORDS:
             return LOANWORDS[composed]
-        word = devanagari_to_roman(word)
+        # A final "aa" is typed as "a": गन्ना is "ganna".
+        word = re.sub(r"aa$", "a", devanagari_to_roman(word))
     if word in ALIASES:
         return ALIASES[word]
     if word in DISTINCT:
@@ -141,4 +144,8 @@ def word_key(word: str) -> str:
 
 
 def phrase_key(keyword: str) -> tuple[str, ...]:
-    return tuple(word_key(token) for token in tokenize(keyword))
+    tokens = tokenize(keyword)
+    return tuple(
+        token if token == "main" and following in AFTER_ENGLISH_MAIN else word_key(token)
+        for token, following in zip(tokens, tokens[1:] + [""])
+    )
