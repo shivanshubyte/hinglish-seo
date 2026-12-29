@@ -30,4 +30,13 @@ The older `holdout.tsv` was labelled before this rule existed. It treats `paisa`
 Claude (an AI) collected them from Google's search suggestions for India on 29 December 2026. It
 searched for topics from six kinds of business, using several spellings and Hindi script, and kept
 the first four new suggestions from each search. It did not add labels or run the tool on them.
-The owner adds every label.
+
+## Who labelled them
+
+A separate AI helper (Claude) added the labels on 30 December 2026. It opened only the rules above and
+the keywords, not the tool's code or results. Its session also showed it the general project notes in
+`CLAUDE.md` and some of the owner's messages, which it reported not using. These are not human labels. The owner started
+labelling by voice, but those answers were not used.
+
+The owner was given 20 random pairs to check, but only glanced at them. Treat these labels as **not
+checked by a person**. They were committed before the tool was first scored on them.

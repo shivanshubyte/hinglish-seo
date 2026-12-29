@@ -24,13 +24,14 @@ A new set must exist first.
    and `kapda` / `kapde`. Done: see `eval/LABELS.md`.
 2. Collect at least 100 real keywords from several kinds of business. Done: Claude collected them
    from Google's search suggestions, without labels.
-3. The owner labels them without running the tool.
+3. A separate AI helper labels them from `eval/LABELS.md` only, without seeing the tool. The owner
+   checks about 20 random pairs.
 4. Save them as `eval/holdout2.tsv` and add the file to `run_eval.py`.
 5. Score once, and write down the result before changing any rule.
 
 **Done when:**
 - The labelling rules are in `eval/LABELS.md`.
-- The new file has 100 or more keywords, all labelled by the owner.
+- The new file has 100 or more keywords, all labelled, and the owner has checked a sample.
 - The first score is recorded, even if it is lower than the old one.
 
 ## [ ] 3. Fix the known spelling mistakes

@@ -48,7 +48,9 @@ Run the tests and the accuracy score after every change to `src/`.
 
 - Tune rules on `eval/dev.tsv` only.
 - Never fix a mistake found in an unseen test file while still calling that file unseen.
-- The owner labels test keywords. Claude may check the format, but must not write or suggest labels.
+- Test keywords may be labelled by a separate AI helper that sees only the labelling rules and the
+  keywords, never the tool's code or results. The owner approved this on 30 December 2026.
+- The owner checks a random sample of those labels. Record how often the owner agrees.
 - Freeze new labels before running the tool on them.
 - When publishing a score, say how many keywords it used and who labelled them.
 
