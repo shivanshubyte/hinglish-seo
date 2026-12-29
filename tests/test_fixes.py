@@ -189,3 +189,10 @@ def test_check_never_runs_the_tool(monkeypatch):
     monkeypatch.setattr(run_eval, "FILES", ("dev", "holdout"))
     monkeypatch.setattr(run_eval, "tool_pairs", fail)
     assert run_eval.main() == 0
+
+
+def test_left_out_keywords_show_every_spelling():
+    clusters = merge_variants([Keyword("chai naukri", 5), Keyword("chaay nokri", 4)])
+    judge(clusters, ["chai"])
+    page = render_html("x", ["chai"], clusters, group_pages(clusters))
+    assert "chai naukri" in page and "also typed: chaay nokri" in page

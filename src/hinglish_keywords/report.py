@@ -47,12 +47,13 @@ def _volume(volume: int | None) -> str:
     return f"{volume:,} searches a month" if volume is not None else "No search data"
 
 
+def _spellings(cluster: Cluster) -> str:
+    first, *others = [escape(v.text) for v in cluster.variants]
+    return first + (f' <span class="soft">also typed: {", ".join(others)}</span>' if others else "")
+
+
 def _page_html(page: Page) -> str:
-    rows = []
-    for cluster in page.clusters:
-        spellings = [escape(v.text) for v in cluster.variants]
-        also = f' <span class="soft">also typed: {", ".join(spellings[1:])}</span>' if spellings[1:] else ""
-        rows.append(f"<li>{spellings[0]}{also}</li>")
+    rows = [f"<li>{_spellings(cluster)}</li>" for cluster in page.clusters]
     return (
         f'<article><div class="head"><h3>{escape(page.title)}</h3>'
         f'<span class="vol">{_volume(page.volume)}</span></div>'
@@ -65,7 +66,7 @@ def _rejects_html(title: str, clusters: list[Cluster]) -> str:
     if not clusters:
         return ""
     items = "".join(
-        f'<li>{escape(c.main.text)} <span class="soft">{escape(c.reason)}</span></li>'
+        f'<li>{_spellings(c)} <span class="soft">({escape(c.reason)})</span></li>'
         for c in clusters
     )
     return f"<details><summary>{title} ({len(clusters)})</summary><ul>{items}</ul></details>"

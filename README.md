@@ -67,6 +67,11 @@ close spellings. The largest is used.
 
 ## Known gaps
 
+- Some different words are wrongly joined: `butter` / `better`, `pocket` / `packet`,
+  `kia car` / `kya car`. The test sets above have no pairs like these, so 100% precision there
+  does not mean the tool never joins wrongly.
+- `ganna` (sugarcane) is read as `gana` (song), so `ganna juice` can be removed by mistake.
+- `gaon` / `गांव`, `order` / `ऑर्डर` and `blouse` / `ब्लाउज` are not joined yet.
 - `bachon`, `bacchon` and `bachchon` are not joined yet.
 - `kamaye` and `कमाए` are not joined yet.
 - English typos such as `tifin` are not corrected.

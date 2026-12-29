@@ -21,7 +21,7 @@ The mistakes in `holdout.tsv` have been seen, so fixing them makes that file unf
 A new set must exist first.
 
 1. The owner writes down the labelling rules. Decide the unclear cases, such as `paisa` / `paise`
-   (currently the same) and `kapda` / `kapde` (currently different).
+   and `kapda` / `kapde`. Done: see `eval/LABELS.md`.
 2. Collect at least 100 real keywords from several kinds of business. Done: Claude collected them
    from Google's search suggestions, without labels.
 3. The owner labels them without running the tool.
@@ -37,6 +37,13 @@ A new set must exist first.
 
 `holdout.tsv` now becomes tuning data. Join `bachon` / `bacchon` / `bachchon` / `बच्चों`, and
 `kamaye` / `कमाए`.
+
+Also fix these, found in the December 2026 audit. Do not start before the first `holdout2.tsv` score:
+- Wrong joins: `butter` / `better`, `pocket` / `packet`, `sleeper` / `slipper`,
+  `kia car` / `kya car`, `main door` / `mein door`.
+- `ganna juice machine` is removed because `ganna` is read as `gana` (song).
+- Missed joins: `gaon` / `गांव`, `order` / `ऑर्डर`, `blouse` / `ब्लाउज`.
+- Whether two words join can depend on the other keywords in the file.
 
 **Done when:**
 - Each fix has a test that failed before the fix and passes after it.
