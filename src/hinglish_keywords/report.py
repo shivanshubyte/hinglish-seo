@@ -44,7 +44,7 @@ details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer}
 
 
 def _volume(volume: int | None) -> str:
-    return f"{volume:,} searches a month" if volume else "No search data"
+    return f"{volume:,} searches a month" if volume is not None else "No search data"
 
 
 def _page_html(page: Page) -> str:

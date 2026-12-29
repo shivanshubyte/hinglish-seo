@@ -32,7 +32,7 @@ The example business and its search volumes are made up.
 hinglish-keywords --live --seed "tiffin service" --limit 100
 ```
 
-Add `--block WORD` to remove keywords containing a word.
+Add `--block WORDS` to remove keywords containing a word or phrase, such as `--block "near me"`.
 
 ## Accuracy
 

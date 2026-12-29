@@ -19,7 +19,8 @@ spelled differently. Different grammar or a different word means a different lab
 3. In `holdout2.tsv`, write one keyword per line: label, one Tab, keyword.
 4. Give keywords the same label (`n01`, `n02`, ...) only when the rule says "same".
 5. Do not list the same keyword twice.
-6. Finish all the labels before scoring. Do not change them to improve the score.
+6. Check the format with `.venv/bin/python eval/run_eval.py --check`. This does not run the tool.
+7. Finish all the labels before scoring. Do not change them to improve the score.
 
 The older `holdout.tsv` was labelled before this rule existed. It treats `paisa` / `paise`,
 `ghutne` / `ghutno` and `dawa` / `dawai` as the same.

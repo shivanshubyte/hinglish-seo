@@ -6,7 +6,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from .lexicon import BLOCKED, ENGLISH, INTENTS, LOANWORDS, STOPWORDS
-from .normalize import phrase_key
+from .normalize import has_other_script, phrase_key
 
 VOWELS = set("aeiou")
 PROTECTED = ENGLISH | set(LOANWORDS.values())
@@ -52,8 +52,9 @@ class Page:
         return self.clusters[0].main.text
 
     @property
-    def volume(self) -> int:
-        return sum(c.volume or 0 for c in self.clusters)
+    def volume(self) -> int | None:
+        volumes = [c.volume for c in self.clusters if c.volume is not None]
+        return sum(volumes) if volumes else None
 
 
 def _skeleton(key: str) -> str:
@@ -98,13 +99,13 @@ def _similar_words(words: set[str]) -> dict[str, str]:
 
 def merge_variants(keywords: list[Keyword]) -> list[Cluster]:
     """Group keywords that are the same phrase spelled differently."""
-    keyed = [(phrase_key(k.text), k) for k in keywords]
+    # Text we cannot read gets an empty key, so it is reported but never joined.
+    keyed = [(() if has_other_script(k.text) else phrase_key(k.text), k) for k in keywords]
     shared = _similar_words({word for key, _ in keyed for word in key})
     groups: dict[tuple[str, ...], dict[str, Keyword]] = defaultdict(dict)
+    unread: dict[str, dict[str, Keyword]] = defaultdict(dict)
     for key, keyword in keyed:
-        if not key:
-            continue
-        group = groups[tuple(shared[w] for w in key)]
+        group = groups[tuple(shared[w] for w in key)] if key else unread[keyword.text]
         seen = group.get(keyword.text)
         if seen is None or (keyword.volume or 0) > (seen.volume or 0):
             group[keyword.text] = keyword
@@ -112,6 +113,12 @@ def merge_variants(keywords: list[Keyword]) -> list[Cluster]:
         Cluster(key, sorted(g.values(), key=lambda k: -(k.volume or 0)))
         for key, g in groups.items()
     ]
+    for text, g in unread.items():
+        if has_other_script(text):
+            verdict, reason = "check", "uses a script this tool cannot read yet"
+        else:
+            verdict, reason = "remove", "has no words"
+        clusters.append(Cluster((), list(g.values()), verdict, reason))
     return sorted(clusters, key=lambda c: -(c.volume or 0))
 
 
@@ -119,17 +126,41 @@ def _topic(key: tuple[str, ...]) -> set[str]:
     return {w for w in key if w not in STOPWORDS}
 
 
+def has_topic(seed: str) -> bool:
+    """False for seeds such as "best" that do not name anything to sell."""
+    return not has_other_script(seed) and bool(_topic(phrase_key(seed)))
+
+
+def _contains(key: tuple[str, ...], phrase: tuple[str, ...]) -> bool:
+    """True if the words of `phrase` appear in `key`, side by side and in order."""
+    size = len(phrase)
+    return any(key[i:i + size] == phrase for i in range(len(key) - size + 1))
+
+
 def judge(clusters: list[Cluster], seeds: list[str], blocked=BLOCKED) -> None:
-    """Mark each cluster keep, check or remove, and record why."""
+    """Mark each cluster keep, check or remove, and record why.
+
+    `blocked` holds words or phrases as people type them. One that is part of a
+    seed is ignored, because the business sells it.
+    """
     words = {w for c in clusters for w in c.key}
     seed_keys = [phrase_key(s) for s in seeds]
     shared = _similar_words(words | {w for k in seed_keys for w in k})
     seed_topics = [t for t in ({shared[w] for w in _topic(k)} for k in seed_keys) if t]
     seed_words = set().union(*seed_topics) if seed_topics else set()
 
+    blocked_keys = [(text, phrase_key(text)) for text in sorted(blocked)]
+    blocked_keys = [
+        (text, key) for text, key in blocked_keys
+        if key and not any(_contains(seed, key) for seed in seed_keys)
+    ]
+
     for cluster in clusters:
+        if not cluster.key:  # merge_variants already explained this one
+            continue
         key = {shared[w] for w in cluster.key}
-        bad = sorted(w for w in key if w in blocked and w not in seed_words)
+        spellings = {phrase_key(v.text) for v in cluster.variants}
+        bad = [text for text, b in blocked_keys if any(_contains(s, b) for s in spellings)]
         if bad:
             cluster.verdict, cluster.reason = "remove", f'contains "{bad[0]}"'
         elif not seed_topics or any(topic <= key for topic in seed_topics):
@@ -160,4 +191,4 @@ def group_pages(clusters: list[Cluster]) -> list[Page]:
         topic = frozenset(_topic(cluster.key) - intent_words)
         page = pages.setdefault((intent, topic), Page(intent))
         page.clusters.append(cluster)
-    return sorted(pages.values(), key=lambda p: -p.volume)
+    return sorted(pages.values(), key=lambda p: -(p.volume or 0))

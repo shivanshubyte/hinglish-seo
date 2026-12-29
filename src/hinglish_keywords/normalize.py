@@ -54,6 +54,12 @@ def tokenize(text: str) -> list[str]:
     return TOKEN.findall(text)
 
 
+def has_other_script(text: str) -> bool:
+    """True if the text has letters that are neither Latin nor Devanagari, such as Tamil."""
+    text = unicodedata.normalize("NFKD", text).lower()
+    return any(c.isalpha() and not ("a" <= c <= "z" or DEVANAGARI.match(c)) for c in text)
+
+
 def devanagari_to_roman(word: str) -> str:
     """Romanize one Devanagari word, dropping the silent "a" sounds."""
     word = unicodedata.normalize("NFC", word).replace("ज्ञ", "ग्य")

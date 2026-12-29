@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from pathlib import Path
 
-from .cluster import group_pages, judge, merge_variants
+from .cluster import group_pages, has_topic, judge, merge_variants
 from .lexicon import BLOCKED
-from .normalize import word_key
+from .normalize import phrase_key
 from .report import render_html, write_csv
 from .sources import SourceError, fetch_ideas, read_csv
 
@@ -24,13 +25,32 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--seed", action="append", required=True, metavar="TOPIC",
                         help='what the business sells, e.g. "ghar ka khana" (repeatable)')
     parser.add_argument("--name", default="your business", help="business name for the report")
-    parser.add_argument("--block", action="append", default=[], metavar="WORD",
-                        help="remove keywords containing this word (repeatable)")
+    parser.add_argument("--block", action="append", default=[], metavar="WORDS",
+                        help="remove keywords containing this word or phrase (repeatable)")
     parser.add_argument("--language", choices=("hi", "en"), default="hi",
                         help="DataForSEO language (default: hi)")
     parser.add_argument("--limit", type=int, default=200, help="most ideas to fetch with --live")
     parser.add_argument("--out", default="report.html", help="report file; a .csv is saved beside it")
     return parser
+
+
+def output_paths(out: str) -> tuple[Path, Path]:
+    """Return the .html and .csv paths. Other dots in the name are kept."""
+    path = Path(out)
+    if path.suffix.lower() in (".html", ".htm", ".csv"):
+        path = path.with_suffix("")
+    return path.with_name(path.name + ".html"), path.with_name(path.name + ".csv")
+
+
+def prepare_output(paths: tuple[Path, Path]) -> None:
+    """Make the folder and check we can write, before any money is spent."""
+    folder = paths[0].parent
+    folder.mkdir(parents=True, exist_ok=True)
+    for path in paths:
+        if path.is_dir():
+            raise IsADirectoryError(None, "it is a folder", str(path))
+        if not os.access(path if path.exists() else folder, os.W_OK):
+            raise PermissionError(None, "no permission to write", str(path))
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -40,12 +60,23 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("give a CSV file or --live, not both")
     if not 1 <= args.limit <= 1000:
         parser.error("--limit must be between 1 and 1000")
-    html_path = Path(args.out).with_suffix(".html")
-    csv_path = html_path.with_suffix(".csv")
-    if args.csv and Path(args.csv).resolve() == csv_path.resolve():
+    for seed in args.seed:
+        if not has_topic(seed):
+            parser.error(f'--seed "{seed}" does not name a topic; say what the business sells, '
+                         "in Hindi, Hinglish or English")
+    for words in args.block:
+        if not phrase_key(words):
+            parser.error(f'--block "{words}" has no words the tool can read')
+    if Path(args.out).name in ("", ".."):
+        parser.error("--out needs a file name")
+    html_path, csv_path = output_paths(args.out)
+    if args.csv and os.path.exists(args.csv) and any(
+        p.exists() and p.samefile(args.csv) for p in (html_path, csv_path)
+    ):
         parser.error("--out would overwrite your input file; choose another name")
 
     try:
+        prepare_output((html_path, csv_path))
         if args.live:
             keywords, cost = fetch_ideas(args.seed, args.language, args.limit)
             print(f"DataForSEO charged ${cost:.4f} for {len(keywords)} ideas")
@@ -54,9 +85,12 @@ def main(argv: list[str] | None = None) -> int:
     except SourceError as e:
         print(f"Error: {e}", file=sys.stderr)
         return 1
+    except OSError as e:
+        print(f"Error: could not save to {e.filename}: {e.strerror}", file=sys.stderr)
+        return 1
 
     clusters = merge_variants(keywords)
-    judge(clusters, args.seed, BLOCKED | {word_key(w.lower()) for w in args.block})
+    judge(clusters, args.seed, BLOCKED | set(args.block))
     pages = group_pages(clusters)
     html_path.write_text(render_html(args.name, args.seed, clusters, pages), encoding="utf-8")
     write_csv(csv_path, clusters, pages)

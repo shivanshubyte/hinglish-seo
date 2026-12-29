@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import csv
+import http.client
 import json
 import os
 import re
@@ -19,7 +20,18 @@ API_URL = "https://api.dataforseo.com/v3/dataforseo_labs/google/keyword_ideas/li
 KEYWORD_COLUMNS = ("keyword", "keywords", "query", "top queries", "search term")
 VOLUME_COLUMNS = ("volume", "search volume", "search_volume", "avg. monthly searches")
 CPC_COLUMNS = ("cpc", "cpc (usd)", "cost per click")
-SUFFIXES = {"": 1, "k": 1_000, "l": 100_000, "lakh": 100_000, "m": 1_000_000}
+SUFFIXES = {
+    "k": 1_000, "thousand": 1_000,
+    "l": 100_000, "lac": 100_000, "lacs": 100_000, "lakh": 100_000, "lakhs": 100_000,
+    "m": 1_000_000, "mn": 1_000_000, "million": 1_000_000,
+    "cr": 10_000_000, "crore": 10_000_000, "crores": 10_000_000,
+}
+
+
+UNREADABLE = (
+    "DataForSEO sent a reply that could not be read. "
+    "You may have been charged, so check your DataForSEO account before trying again."
+)
 
 
 class SourceError(Exception):
@@ -27,11 +39,11 @@ class SourceError(Exception):
 
 
 def parse_volume(raw: str | None) -> int | None:
-    """Read "1,300", "1K" or a range such as "1K – 10K" (uses the low end)."""
-    match = re.match(r"\s*([\d,]*\.?\d+)\s*(lakh|[klm])?\b", (raw or "").lower())
+    """Read "1,300", "1K", "2 lakhs" or a range such as "1K – 10K" (uses the low end)."""
+    match = re.match(r"\s*([\d,]*\.?\d+)\s*([a-z]+)?", (raw or "").lower())
     if not match:
         return None
-    return round(float(match[1].replace(",", "")) * SUFFIXES[match[2] or ""])
+    return round(float(match[1].replace(",", "")) * SUFFIXES.get(match[2], 1))
 
 
 def _parse_cpc(raw: str | None) -> float | None:
@@ -87,6 +99,8 @@ def read_csv(path: str | Path) -> list[Keyword]:
 
 def parse_response(body: dict) -> tuple[list[Keyword], float]:
     """Return the keywords and the cost in USD from one API response."""
+    if not isinstance(body, dict):
+        raise SourceError(UNREADABLE)
     task = (body.get("tasks") or [{}])[0]
     for part in (body, task):
         if part.get("status_code") != 20000:
@@ -94,6 +108,8 @@ def parse_response(body: dict) -> tuple[list[Keyword], float]:
     items = [i for r in task.get("result") or [] for i in r.get("items") or []]
     keywords = []
     for item in items:
+        if not item.get("keyword"):
+            continue
         info = item.get("keyword_info") or {}
         keywords.append(Keyword(item["keyword"], info.get("search_volume"), info.get("cpc")))
     return keywords, float(body.get("cost") or 0)
@@ -121,6 +137,8 @@ def fetch_ideas(seeds: list[str], language: str = "hi", limit: int = 200) -> tup
     except urllib.error.HTTPError as e:
         hint = " Check your login and password." if e.code == 401 else ""
         raise SourceError(f"DataForSEO returned HTTP {e.code}.{hint}") from None
-    except (urllib.error.URLError, TimeoutError) as e:
-        raise SourceError(f"Could not reach DataForSEO: {getattr(e, 'reason', e)}") from None
+    except urllib.error.URLError as e:
+        raise SourceError(f"Could not reach DataForSEO: {e.reason}") from None
+    except (ValueError, OSError, http.client.HTTPException):  # bad JSON or a cut connection
+        raise SourceError(UNREADABLE) from None
     return parse_response(body)
