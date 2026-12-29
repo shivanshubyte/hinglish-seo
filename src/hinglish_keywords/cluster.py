@@ -2,14 +2,22 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
+import re
+from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
-from .lexicon import BLOCKED, ENGLISH, INTENTS, LOANWORDS, STOPWORDS
-from .normalize import has_other_script, phrase_key
+from .lexicon import BLOCKED, DETAILS, ENGLISH, INTENTS, LOANWORDS, OCCASIONS, STOPWORDS
+from .normalize import has_other_script, phrase_key, word_key
 
 VOWELS = set("aeiou")
 PROTECTED = ENGLISH | set(LOANWORDS.values())
+SECTIONS = ("general", "price", "local", "buy", "how-to")  # order on a page
+LEAST_FOR_THEME = 3  # searches needed before a theme gets its own page
+SIZE = re.compile(r"\d+[a-z]{0,2}")  # 1, 500g, 2kg
+DETAIL_KEYS = (
+    {word_key(w) for w in DETAILS} | STOPWORDS | {w for words in INTENTS.values() for w in words}
+)
+OCCASION_KEYS = {word_key(w) for w in OCCASIONS}
 
 
 @dataclass(frozen=True)
@@ -42,19 +50,41 @@ class Cluster:
 
 @dataclass
 class Page:
-    """A group of clusters that one web page can target."""
+    """The searches that one web page can answer."""
 
-    intent: str
     clusters: list[Cluster] = field(default_factory=list)
 
     @property
     def title(self) -> str:
-        return self.clusters[0].main.text
+        """The most searched keyword, or the simplest one if there are no volumes."""
+        best = min(
+            self.clusters, key=lambda c: (-(c.volume or 0), len(_extra_words(set(c.key))), len(c.key))
+        )
+        return best.main.text
 
     @property
     def volume(self) -> int | None:
         volumes = [c.volume for c in self.clusters if c.volume is not None]
         return sum(volumes) if volumes else None
+
+    @property
+    def sections(self) -> list[tuple[str, list[Cluster]]]:
+        """The page's searches split by what the person wants."""
+        found = [(s, [c for c in self.clusters if intent_of(c.key) == s]) for s in SECTIONS]
+        return [(section, clusters) for section, clusters in found if clusters]
+
+
+def _extra_words(words: set[str]) -> set[str]:
+    """Drop words that only add a detail: sizes, distances, prices and small words."""
+    return {w for w in words if w not in DETAIL_KEYS and not SIZE.fullmatch(w)}
+
+
+def _singular(word: str, words: set[str]) -> str:
+    """Return "box" for "boxes" when both are used."""
+    for ending in ("es", "s"):
+        if word.endswith(ending) and word[: -len(ending)] in words:
+            return word[: -len(ending)]
+    return word
 
 
 def _skeleton(key: str) -> str:
@@ -131,6 +161,16 @@ def _topic(key: tuple[str, ...]) -> set[str]:
     return {w for w in key if w not in STOPWORDS}
 
 
+def _match_seeds(
+    clusters: list[Cluster], seeds: list[str]
+) -> tuple[dict[str, str], list[frozenset[str]]]:
+    """Return the shared key of every word, and the topic words of every seed."""
+    seed_keys = [phrase_key(s) for s in seeds]
+    shared = _similar_words({w for c in clusters for w in c.key} | {w for k in seed_keys for w in k})
+    topics = [frozenset(shared[w] for w in _topic(k)) for k in seed_keys]
+    return shared, [t for t in topics if t]
+
+
 def has_topic(seed: str) -> bool:
     """False for seeds such as "best" that do not name anything to sell."""
     return not has_other_script(seed) and bool(_topic(phrase_key(seed)))
@@ -148,10 +188,8 @@ def judge(clusters: list[Cluster], seeds: list[str], blocked=BLOCKED) -> None:
     `blocked` holds words or phrases as people type them. One that is part of a
     seed is ignored, because the business sells it.
     """
-    words = {w for c in clusters for w in c.key}
     seed_keys = [phrase_key(s) for s in seeds]
-    shared = _similar_words(words | {w for k in seed_keys for w in k})
-    seed_topics = [t for t in ({shared[w] for w in _topic(k)} for k in seed_keys) if t]
+    shared, seed_topics = _match_seeds(clusters, seeds)
     seed_words = set().union(*seed_topics) if seed_topics else set()
 
     blocked_keys = [(text, phrase_key(text)) for text in sorted(blocked)]
@@ -185,15 +223,43 @@ def intent_of(key: tuple[str, ...]) -> str:
     return "general"
 
 
-def group_pages(clusters: list[Cluster]) -> list[Page]:
-    """Group kept clusters that share both a topic and a search intent."""
-    intent_words = {w for words in INTENTS.values() for w in words}
-    pages: dict[tuple, Page] = {}
-    for cluster in clusters:
-        if cluster.verdict != "keep":
-            continue
-        intent = intent_of(cluster.key)
-        topic = frozenset(_topic(cluster.key) - intent_words)
-        page = pages.setdefault((intent, topic), Page(intent))
-        page.clusters.append(cluster)
-    return sorted(pages.values(), key=lambda p: -(p.volume or 0))
+def group_pages(clusters: list[Cluster], seeds: list[str]) -> list[Page]:
+    """Make one page for each product, plus pages for its most common themes.
+
+    A seed is a product. A theme is another word, such as "box" or "diwali", that
+    appears in at least LEAST_FOR_THEME of that product's searches.
+    """
+    shared, topics = _match_seeds(clusters, seeds)
+    kept = [(c, {shared[w] for w in c.key}) for c in clusters if c.verdict == "keep"]
+    used = Counter(topic for topic in set(topics) for _, key in kept if topic <= key)
+    words = {w for _, key in kept for w in key}
+    items: list[tuple[Cluster, frozenset[str], set[str]]] = []
+    for cluster, key in kept:
+        # "barfi mithai" is about barfi: with equal lengths, the less common product is more exact.
+        product = min(
+            (topic for topic in topics if topic <= key),
+            key=lambda t: (-len(t), used[t], sorted(t)), default=frozenset(),
+        )
+        themes = {_singular(w, words) for w in _extra_words(key - product)}
+        items.append((cluster, product, themes))
+
+    counts = Counter((product, w) for _, product, themes in items for w in themes)
+    allowed = {theme for theme, n in counts.items() if n >= LEAST_FOR_THEME}
+
+    def theme_of(product: frozenset[str], themes: set[str]) -> str:
+        options = [w for w in themes if (product, w) in allowed]
+        return min(
+            options, key=lambda w: (w not in OCCASION_KEYS, -counts[product, w], w), default=""
+        )
+
+    # A theme can lose searches to a stronger one. Drop it if too few are left.
+    while True:
+        pages: dict[tuple[frozenset[str], str], Page] = {}
+        for cluster, product, themes in items:
+            page = pages.setdefault((product, theme_of(product, themes)), Page())
+            page.clusters.append(cluster)
+        small = {k for k, p in pages.items() if k[1] and len(p.clusters) < LEAST_FOR_THEME}
+        if not small:
+            break
+        allowed -= small
+    return sorted(pages.values(), key=lambda p: (-(p.volume or 0), -len(p.clusters)))

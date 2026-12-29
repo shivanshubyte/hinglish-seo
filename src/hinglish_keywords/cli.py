@@ -108,7 +108,7 @@ def main(argv: list[str] | None = None) -> int:
 
     clusters = merge_variants(keywords)
     judge(clusters, args.seed, BLOCKED | set(args.block))
-    pages = group_pages(clusters)
+    pages = group_pages(clusters, args.seed)
     html_path.write_text(render_html(args.name, args.seed, clusters, pages), encoding="utf-8")
     write_csv(csv_path, clusters, pages)
 

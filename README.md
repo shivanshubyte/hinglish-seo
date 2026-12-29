@@ -5,7 +5,7 @@ Keyword tools list these as separate rows. This one joins them, drops irrelevant
 tells a business which web pages to build.
 
 ```
-28 keywords -> 22 unique searches -> 12 pages
+28 keywords -> 22 unique searches -> 2 pages
 ```
 
 ## Try it
@@ -86,7 +86,8 @@ Read these numbers with care:
    words are left alone, so `sale` and `sell` stay apart.
 3. **Join.** Long words that differ by one inner vowel are merged (`mehndi`, `mehandi`).
 4. **Filter.** Each keyword is marked keep, check or remove, with a reason.
-5. **Group.** Keywords with the same topic and intent go on one page.
+5. **Group.** Each `--seed` is a product and gets one page, with sections for prices, location and
+   ordering. A theme such as `rakhi` or `box` gets its own page if at least 3 searches mention it.
 
 Variant volumes are not added up, because a keyword source may report one shared number for
 close spellings. The largest is used.
@@ -98,7 +99,8 @@ close spellings. The largest is used.
 - English words in Hindi script are only joined if they are in the word list.
 - Whether two words join can sometimes depend on the other keywords in the file.
 - English typos such as `tifin` are not corrected.
-- Words with the same meaning (`dabba`, `tiffin`) are not linked.
+- Words with the same meaning (`dabba`, `tiffin`) are not linked, so they can make two similar pages.
+- The 3-search rule for theme pages is a simple choice, not a measured one. Check the page list by eye.
 - Only Hindi, Hinglish and English are supported.
 
 Word lists live in `src/hinglish_keywords/lexicon.py`. They are the easiest place to start.

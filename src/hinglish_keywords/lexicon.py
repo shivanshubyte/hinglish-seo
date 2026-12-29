@@ -41,7 +41,7 @@ mask meter mirror mixer necklace needle normal oven packet painting pasta pencil
 pillow pipe plate plumbing pocket poster powder printer pump rack robber roller rubber
 sandal sandals sheep sheet ship slipper slippers sleeper sleepers socks spare speaker spray
 stand sticker stickers stove strap sugar supplier syrup tablet tablets ticket tickets towel tray
-trouser trousers umbrella vine wallet welding wheel wine wire zip
+trouser trousers umbrella vine wallet welding wheel wine wire zip spelling boxes
 """.split())
 
 # Irregular spellings that sound rules cannot join. Value is the shared key.
@@ -53,6 +53,7 @@ _ALIAS_GROUPS = {
     "kaha": "kaha kahan kahaan kahaa",
     "kya": "kya kyaa",
     "khansi": "khansi khasi khaansi khaasi khaansee",
+    "son": "son soan",  # soan papdi
     "gaon": "gaon gaanv gaav ganv gaanw gaaon",
     "aur": "aur or",
     "ke": "ke k",
@@ -114,6 +115,7 @@ LOANWORDS = {
     "जींस": "jeans", "शर्ट": "shirt", "जैकेट": "jacket", "बैग": "bag", "इंश्योरेंस": "insurance",
     "बैंक": "bank", "ऑफिस": "office", "कंपनी": "company", "ट्रेनिंग": "training",
     "इंटरनेट": "internet", "कंप्यूटर": "computer", "प्रिंटर": "printer", "वीडियो": "video",
+    "बॉक्स": "box", "शुगर": "sugar", "फ्री": "free", "मिल्क": "milk", "मिलक": "milk", "मूवी": "movie", "स्पेलिंग": "spelling",
     "नंबर": "number", "नम्बर": "number", "लोगो": "logo", "लोगों": "logon",
     "नियर": "near", "मी": "me", "बिल": "bill", "मोटर": "motor",
 }
@@ -135,5 +137,18 @@ INTENTS = {
 # Words that usually mean the searcher is not a customer.
 BLOCKED = frozenset(
     "job jobs vacancy salary song songs gana movie wallpaper lyrics meaning "
-    "matlab shayari status game drawing pdf nokri".split()
+    "matlab shayari status game drawing pdf nokri spelling bahuvachan बहुवचन तुकांत".split()
+)
+
+# Words that add a detail to a search but do not need a page of their own.
+DETAILS = frozenset(
+    "per piece pieces pcs packet kg kgs kilo gm gms gram grams g ml litre half adha pav km m meter "
+    "metre within open now today timing nearby by list tag menu many much app fresh small big "
+    "famous india hota hoti aata wala wali wale".split()
+)
+
+# Festivals and events. People plan and buy for these separately, so they come first as a theme.
+OCCASIONS = frozenset(
+    "diwali deepavali rakhi rakshabandhan holi eid navratri karwachauth christmas wedding shadi "
+    "birthday anniversary".split()
 )

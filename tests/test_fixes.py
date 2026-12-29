@@ -114,9 +114,9 @@ def test_volume_units(raw, expected):
 
 def test_zero_volume_is_not_missing_data():
     def report(volume):
-        clusters = merge_variants([Keyword("chai", volume)])
-        judge(clusters, ["chai"])
-        return render_html("x", ["chai"], clusters, group_pages(clusters))
+        clusters = merge_variants([Keyword("chai", volume), Keyword("coffee", 5)])
+        judge(clusters, ["chai", "coffee"])
+        return render_html("x", ["chai"], clusters, group_pages(clusters, ["chai", "coffee"]))
 
     assert "0 searches a month" in report(0)
     assert "No search data" in report(None)
@@ -195,5 +195,5 @@ def test_check_never_runs_the_tool(monkeypatch):
 def test_left_out_keywords_show_every_spelling():
     clusters = merge_variants([Keyword("chai naukri", 5), Keyword("chaay nokri", 4)])
     judge(clusters, ["chai"])
-    page = render_html("x", ["chai"], clusters, group_pages(clusters))
+    page = render_html("x", ["chai"], clusters, group_pages(clusters, ["chai"]))
     assert "chai naukri" in page and "also typed: chaay nokri" in page

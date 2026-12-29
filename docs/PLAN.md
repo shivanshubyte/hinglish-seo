@@ -74,10 +74,14 @@ Use a Google Keyword Planner export, or another file the owner is allowed to use
 - The three most useful changes they asked for are written in this file.
 - The client's files are stored outside this repository.
 
+**So far, 30 December 2026:** a practice sweet-shop report was made from 357 Google suggestions and is
+stored outside this repository. It has no search counts. No business owner has read it yet.
+
 ## [ ] 5. Improve the report using that feedback
 
-Also check whether the tool suggests too many pages. The small example gives 12, and pages such as
-"tiffin service for office" may belong on the main page.
+**Done before the feedback, 30 December 2026:** the practice report suggested 163 pages, too many to
+show anyone. Each product now gets one page with sections, which gives 19. The tiffin example went
+from 12 pages to 2. The changes the business owner asks for are still to do.
 
 **Done when:**
 - The chosen changes are made and tested.

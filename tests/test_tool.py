@@ -64,10 +64,11 @@ def test_blocked_word_is_allowed_when_it_is_the_topic():
     assert clusters[0].verdict == "keep"
 
 
-def test_pages_split_by_intent():
+def test_page_sections_follow_intent():
     clusters = clusters_for("tiffin service price", "tiffin service near me")
     judge(clusters, ["tiffin"])
-    assert {p.intent for p in group_pages(clusters)} == {"price", "local"}
+    [page] = group_pages(clusters, ["tiffin"])
+    assert [section for section, _ in page.sections] == ["price", "local"]
 
 
 @pytest.mark.parametrize("raw, expected", [
