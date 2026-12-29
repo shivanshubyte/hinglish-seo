@@ -1,0 +1,82 @@
+# Plan
+
+Do the tasks in order. Each one is finished only when everything under "Done when" is true.
+
+**Starting point (version 0.1.0):** 36 tests pass. On 109 unseen keywords the tool scores 100%
+precision, 88.3% recall and 0.938 F1.
+
+## [ ] 1. Put the project on GitHub
+
+Create the repository and make sure the automatic tests run there.
+
+**Done when:**
+- The code is in a repository on the owner's account.
+- The GitHub test run is green on Python 3.10 and 3.13.
+- The README has the real clone link.
+- No client files, passwords or reports are in the repository.
+
+## [ ] 2. Build a new unseen test set
+
+The mistakes in `holdout.tsv` have been seen, so fixing them makes that file unfair as a test.
+A new set must exist first.
+
+1. The owner writes down the labelling rules. Decide the unclear cases, such as `paisa` / `paise`
+   (currently the same) and `kapda` / `kapde` (currently different).
+2. The owner collects at least 100 real keywords from several kinds of business, for example from
+   Google's search suggestions.
+3. The owner labels them without running the tool.
+4. Save them as `eval/holdout2.tsv` and add the file to `run_eval.py`.
+5. Score once, and write down the result before changing any rule.
+
+**Done when:**
+- The labelling rules are in `eval/LABELS.md`.
+- The new file has 100 or more keywords, all labelled by the owner.
+- The first score is recorded, even if it is lower than the old one.
+
+## [ ] 3. Fix the known spelling mistakes
+
+`holdout.tsv` now becomes tuning data. Join `bachon` / `bacchon` / `bachchon` / `बच्चों`, and
+`kamaye` / `कमाए`.
+
+**Done when:**
+- Each fix has a test that failed before the fix and passes after it.
+- Precision on the tuning files has not dropped.
+- The README shows the new score on `holdout2.tsv` and says how it was measured.
+
+## [ ] 4. Make one report for a real business
+
+Use a Google Keyword Planner export, or another file the owner is allowed to use.
+
+**Done when:**
+- A business owner has read the report and given feedback.
+- The three most useful changes they asked for are written in this file.
+- The client's files are stored outside this repository.
+
+## [ ] 5. Improve the report using that feedback
+
+Also check whether the tool suggests too many pages. The small example gives 12, and pages such as
+"tiffin service for office" may belong on the main page.
+
+**Done when:**
+- The chosen changes are made and tested.
+- The owner is happy to charge for the report.
+
+## [ ] 6. Handle English typos
+
+`tifin` should join `tiffin`, but `sale` and `sell` must stay apart.
+
+**Done when:**
+- Tests cover typos that should join and real words that should not.
+- Precision has not dropped.
+
+## [ ] 7. Get it ready for a resume
+
+**Done when:**
+- The README has a picture of a report made from example data.
+- The owner can explain the pipeline, precision, recall and the unseen test set without notes.
+- The resume line uses only numbers that `run_eval.py` can reproduce.
+
+## Later
+
+- Link words with the same meaning, such as `dabba` and `tiffin`.
+- Support more Indian languages.
