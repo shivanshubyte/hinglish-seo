@@ -34,6 +34,17 @@ hinglish-keywords --live --seed "tiffin service" --limit 100
 
 Add `--block WORDS` to remove keywords containing a word or phrase, such as `--block "near me"`.
 
+## Search it like a dictionary
+
+Type any Hindi, Hinglish or English word. Add a keyword file to see matching keywords too.
+
+```bash
+hinglish-keywords examples/tiffin.csv --search "khaana"
+```
+
+It shows the Hindi word, how people type it, and every matching keyword in your file. The built-in
+dictionary has about 27,600 words. The keywords come only from the file you give it.
+
 ## Accuracy
 
 Each pair of keywords is a yes/no question: is this the same phrase, spelled differently?
@@ -99,4 +110,5 @@ pip install -e ".[dev]"
 pytest
 ```
 
-MIT licensed.
+The code is MIT licensed. The word list in `src/hinglish_keywords/data/hindi_words.tsv` comes from
+Google's Dakshina dataset and is licensed under CC BY-SA 4.0. See the README in that folder.

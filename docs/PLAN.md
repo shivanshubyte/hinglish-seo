@@ -61,6 +61,10 @@ Also fix these, found in the December 2026 audit. Fixed after the first `holdout
 `holdout.tsv` are pairs that `eval/LABELS.md` now calls different, such as `ghutne` / `ghutno`.
 Collect a new unseen test before claiming a new accuracy score.
 
+## [x] Extra: dictionary search
+
+Added on 30 December 2026: `--search` shows a word's spellings and the matching keywords in a file.
+
 ## [ ] 4. Make one report for a real business
 
 Use a Google Keyword Planner export, or another file the owner is allowed to use.
@@ -97,6 +101,5 @@ Also check whether the tool suggests too many pages. The small example gives 12,
 ## Later
 
 - Make joins not depend on the other keywords in the file.
-- Search box: type any word and see its spellings and matching keywords.
 - Link words with the same meaning, such as `dabba` and `tiffin`.
 - Support more Indian languages.

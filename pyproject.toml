@@ -8,8 +8,8 @@ version = "0.1.0"
 description = "Merge Hindi and Hinglish keyword spellings into a clean SEO page plan"
 readme = "README.md"
 requires-python = ">=3.10"
-license = "MIT"
-license-files = ["LICENSE"]
+license = "MIT AND CC-BY-SA-4.0"
+license-files = ["LICENSE", "src/hinglish_keywords/data/README.md"]
 dependencies = []
 
 [project.optional-dependencies]
@@ -20,6 +20,9 @@ hinglish-keywords = "hinglish_keywords.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+hinglish_keywords = ["data/*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src", "eval"]

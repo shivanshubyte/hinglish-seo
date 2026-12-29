@@ -41,6 +41,8 @@ Run the tests and the accuracy score after every change to `src/`.
 | `src/hinglish_keywords/cluster.py` | Joins spellings, filters keywords, groups them into pages |
 | `src/hinglish_keywords/sources.py` | Reads CSV files and the paid DataForSEO API |
 | `src/hinglish_keywords/report.py` | Writes the HTML report and the CSV |
+| `src/hinglish_keywords/search.py` | Dictionary search for one or more words |
+| `src/hinglish_keywords/data/` | The dictionary words and their licence |
 | `src/hinglish_keywords/cli.py` | The command people run |
 | `eval/` | Labelled keywords and the scoring script |
 

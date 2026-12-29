@@ -9,8 +9,9 @@ from pathlib import Path
 
 from .cluster import group_pages, has_topic, judge, merge_variants
 from .lexicon import BLOCKED
-from .normalize import phrase_key
+from .normalize import has_other_script, phrase_key
 from .report import render_html, write_csv
+from .search import search_text
 from .sources import SourceError, fetch_ideas, read_csv
 
 
@@ -22,8 +23,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("csv", nargs="?", help="CSV with a keyword column (volume is optional)")
     parser.add_argument("--live", action="store_true",
                         help="get ideas from DataForSEO instead of a CSV (costs money)")
-    parser.add_argument("--seed", action="append", required=True, metavar="TOPIC",
+    parser.add_argument("--seed", action="append", default=[], metavar="TOPIC",
                         help='what the business sells, e.g. "ghar ka khana" (repeatable)')
+    parser.add_argument("--search", metavar="WORDS",
+                        help="look up words like a dictionary; add a CSV to see matching keywords")
     parser.add_argument("--name", default="your business", help="business name for the report")
     parser.add_argument("--block", action="append", default=[], metavar="WORDS",
                         help="remove keywords containing this word or phrase (repeatable)")
@@ -56,6 +59,20 @@ def prepare_output(paths: tuple[Path, Path]) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if args.search is not None:
+        if args.live or args.seed or args.block:
+            parser.error("--search works on its own, without --live, --seed or --block")
+        if has_other_script(args.search) or not phrase_key(args.search):
+            parser.error("--search needs a word in Hindi, Hinglish or English")
+        try:
+            keywords = read_csv(args.csv) if args.csv else None
+        except SourceError as e:
+            print(f"Error: {e}", file=sys.stderr)
+            return 1
+        print(search_text(args.search.strip(), keywords, args.csv or ""))
+        return 0
+    if not args.seed:
+        parser.error("say what the business sells with --seed, or look up a word with --search")
     if bool(args.csv) == args.live:
         parser.error("give a CSV file or --live, not both")
     if not 1 <= args.limit <= 1000:
