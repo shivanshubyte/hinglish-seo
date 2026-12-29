@@ -35,7 +35,7 @@ A new set must exist first.
 - The first score is recorded, even if it is lower than the old one.
 
 **First score, 30 December 2026** (140 keywords, 52 true pairs, labels by AI): precision 100%, recall
-53.8% (28 of 52), F1 0.700. The labels were committed first, in `44fde90`.
+53.8% (28 of 52), F1 0.700. The labels were committed first, in `1555e14`.
 
 **Still open:** the owner has not checked a sample of the labels. The owner chose to move on and
 correct any mistakes later. If a label changes, publish the score before and after the change.

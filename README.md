@@ -85,7 +85,7 @@ The second table shows the fixes work. It does not show how well the tool does o
 because the rules were changed after seeing these files. That needs a new unseen test.
 
 Run `python eval/run_eval.py --errors` to reproduce the second table and see every mistake.
-The first `holdout2.tsv` score can be reproduced from commit `44fde90`.
+The first `holdout2.tsv` score can be reproduced from commit `1555e14`.
 
 Read these numbers with care:
 
