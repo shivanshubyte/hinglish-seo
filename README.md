@@ -33,6 +33,8 @@ hinglish-keywords --live --seed "tiffin service" --limit 100
 ```
 
 Add `--block WORDS` to remove keywords containing a word or phrase, such as `--block "near me"`.
+Add `--same "box, dabba"` to put words with one meaning on one page. It does not change the accuracy
+score, because it groups pages and does not join spellings.
 
 ## Search it like a dictionary
 
@@ -99,7 +101,7 @@ close spellings. The largest is used.
 - English words in Hindi script are only joined if they are in the word list.
 - Whether two words join can sometimes depend on the other keywords in the file.
 - English typos such as `tifin` are not corrected.
-- Words with the same meaning (`dabba`, `tiffin`) are not linked, so they can make two similar pages.
+- Words with the same meaning (`dabba`, `tiffin`) are linked only if you say so with `--same`.
 - The 3-search rule for theme pages is a simple choice, not a measured one. Check the page list by eye.
 - Only Hindi, Hinglish and English are supported.
 

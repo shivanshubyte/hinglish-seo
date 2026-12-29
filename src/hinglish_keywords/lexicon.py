@@ -134,6 +134,9 @@ INTENTS = {
     "buy": "buy order online delivery kharidna service services".split(),
 }
 
+# These mean "I want to order", even next to a word such as "near".
+ORDERING = frozenset("order buy delivery kharidna".split())
+
 # Words that usually mean the searcher is not a customer.
 BLOCKED = frozenset(
     "job jobs vacancy salary song songs gana movie wallpaper lyrics meaning "

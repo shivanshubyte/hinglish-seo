@@ -2,8 +2,10 @@
 
 import csv
 
+import pytest
+
 from hinglish_keywords.cli import main
-from hinglish_keywords.cluster import Keyword, group_pages, judge, merge_variants
+from hinglish_keywords.cluster import Keyword, group_pages, judge, merge_variants, same_seeds
 from hinglish_keywords.report import render_html
 
 
@@ -68,9 +70,22 @@ def test_every_kept_keyword_is_on_exactly_one_page():
     assert sorted(c.main.text for p in pages for c in p.clusters) == sorted(texts)
 
 
-def test_title_is_the_simplest_search_when_there_are_no_volumes():
-    [page] = pages_for(["jalebi"], "jalebi price 1 kg", "jalebi near me", "jalebi")
-    assert page.title == "jalebi"
+def test_product_page_is_named_after_the_product():
+    [page] = pages_for(["kaju katli"], "kaju katli price", "kaju katli near me")
+    assert page.title == "kaju katli"
+
+
+def test_theme_page_is_named_after_its_simplest_search():
+    pages = pages_for(["mithai"], "rakhi mithai lucknow", "rakhi mithai price 1 kg", "rakhi mithai online")
+    assert [p.title for p in pages] == ["rakhi mithai online"]
+
+
+def test_ordering_near_me_is_ordering_not_location():
+    [page] = pages_for(["tiffin service"], "tiffin service near me", "tiffin service delivery near me",
+                       "tiffin service delivery price")
+    assert {s: [c.main.text for c in found] for s, found in page.sections} == {
+        "local": ["tiffin service near me"], "buy": ["tiffin service delivery near me"],
+        "price": ["tiffin service delivery price"]}
 
 
 def test_report_shows_sections_and_says_when_counts_are_missing():
@@ -107,7 +122,7 @@ def test_sweet_names_join_across_scripts():
 
 def test_title_does_not_pick_one_city():
     [page] = pages_for(["sweet shop"], "sweet shop lucknow", "sweet shop near me")
-    assert page.title == "sweet shop near me"
+    assert page.title == "sweet shop"
 
 
 def test_equal_products_choose_the_less_common_one():
@@ -139,7 +154,7 @@ def test_every_page_covers_price_location_and_ordering():
 
 
 def test_report_starts_with_a_list_of_pages():
-    html = report(["jalebi", "barfi"], Keyword("jalebi <b>", 5), Keyword("barfi", 3))
+    html = report(["jalebi <b>", "barfi"], Keyword("jalebi b", 5), Keyword("barfi", 3))
     top = html[:html.index("<article")]
     assert 'href="#page-1">Jalebi &lt;b&gt;</a>' in top and 'href="#page-2">Barfi</a>' in top
 
@@ -148,3 +163,51 @@ def test_missing_counts_are_said_once_not_on_every_page():
     html = report(["jalebi", "barfi"], Keyword("jalebi"), Keyword("barfi"))
     assert "No search data" not in html
     assert "No search data" in report(["jalebi", "barfi"], Keyword("jalebi", 5), Keyword("barfi"))
+
+
+def grouped(seeds, same, *texts):
+    clusters = merge_variants([Keyword(t) for t in texts])
+    judge(clusters, list(same_seeds(seeds, same)))
+    return {p.title: sorted(c.main.text for c in p.clusters) for p in group_pages(clusters, seeds, same)}
+
+
+def test_same_joins_two_themes():
+    texts = ["mithai box", "mithai box price", "mithai dabba", "mithai ka dibba", "mithai"]
+    assert grouped(["mithai"], [["box", "dabba", "dibba"]], *texts) == {
+        "mithai": ["mithai"],
+        "mithai box": ["mithai box", "mithai box price", "mithai dabba", "mithai ka dibba"]}
+
+
+def test_same_moves_shop_searches_to_the_shop_page():
+    same = [["sweet shop", "mithai ki dukan", "mithai shop"]]
+    texts = ["mithai", "mithai price", "sweet shop near me", "mithai ki dukan near me",
+             "मिठाई की दुकान", "mithai shop near me"]
+    assert grouped(["mithai", "sweet shop"], same, *texts) == {
+        "mithai": ["mithai", "mithai price"],
+        "sweet shop": sorted(texts[2:])}
+
+
+def test_same_word_counts_as_the_product():
+    # Without --same, "dabba service" is only a partial match.
+    assert grouped(["tiffin service"], [["tiffin", "dabba"]], "tiffin service", "dabba service price") == {
+        "tiffin service": ["dabba service price", "tiffin service"]}
+
+
+def test_same_does_not_join_spellings():
+    clusters = merge_variants([Keyword("mithai box"), Keyword("mithai dabba")])
+    judge(clusters, ["mithai"])
+    assert sum(len(p.clusters) for p in group_pages(clusters, ["mithai"], [["box", "dabba"]])) == 2
+
+
+def test_same_option(tmp_path):
+    source, out = tmp_path / "in.csv", tmp_path / "r.html"
+    source.write_text("keyword\ntiffin service\ndabba service\n")
+    assert main([str(source), "--seed", "tiffin service", "--same", "tiffin, dabba", "--out", str(out)]) == 0
+    with out.with_suffix(".csv").open(encoding="utf-8-sig") as f:
+        assert {r["page"] for r in csv.DictReader(f)} == {"tiffin service"}
+
+
+@pytest.mark.parametrize("same", ["box", "box,", "box,??"])
+def test_same_needs_two_words(tmp_path, same):
+    with pytest.raises(SystemExit):
+        main(["examples/tiffin.csv", "--seed", "tiffin", "--same", same, "--out", str(tmp_path / "r.html")])

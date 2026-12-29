@@ -32,13 +32,14 @@ article{border-top:1px solid var(--line);padding:20px 0}
 .head{display:flex;gap:16px;justify-content:space-between;align-items:baseline}
 h3{font-size:1.2rem;margin:0;overflow-wrap:anywhere}
 h4{font-size:1rem;margin:16px 0 0}
-.more{border:0;padding:8px 10px}
+.more{border:0;padding:0}.more summary{padding:8px 10px}.more ul{margin:0}.paper{display:none}
 .vol{color:var(--mark);font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 ul{padding:0;margin:10px 0 0;list-style:none}
 ol.pages{columns:2;padding-left:28px;margin:16px 0 28px}ol.pages li{padding:2px 0;margin:0;background:none}a{color:var(--mark)}
 ul li{padding:6px 10px;margin-top:4px;background:var(--tint);border-radius:6px;overflow-wrap:anywhere}
 details{border-top:1px solid var(--line);padding:14px 0}summary{cursor:pointer}
-@media print{body{font-size:12pt}article{break-inside:avoid}}
+@media print{body{font-size:12pt}li,h3,h4{break-inside:avoid}h3,h4{break-after:avoid}
+.more summary{display:none}.more::details-content{content-visibility:visible;height:auto}.paper{display:block}}
 """
 
 
@@ -114,7 +115,8 @@ spellings of the same search, they point to {pages_text}. {order}</p>
 {contents}
 {body}
 <h2>Left out</h2>
-<p class="soft">Nothing is hidden. Move anything back that fits your business.</p>
+<p class="soft">Nothing is hidden. Move anything back that fits your business.
+<span class="paper">The full list is in the web page and spreadsheet versions of this report.</span></p>
 {_rejects_html("Please check these", check)}{_rejects_html("Removed", removed)}
 <p class="soft">Search counts are estimates from the keyword source, not a promise of visitors.</p>
 </main></body></html>

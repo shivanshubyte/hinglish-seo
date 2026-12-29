@@ -65,27 +65,25 @@ Collect a new unseen test before claiming a new accuracy score.
 
 Added on 30 December 2026: `--search` shows a word's spellings and the matching keywords in a file.
 
-## [ ] 4. Make one report for a real business
+## [x] 4. Make a practice report and review it
 
-Use a Google Keyword Planner export, or another file the owner is allowed to use.
+On 30 December 2026 the project owner chose to skip Google Keyword Planner for now and to review a
+practice report first. Showing it to a real shop owner is now task 8.
 
-**Done when:**
-- A business owner has read the report and given feedback.
-- The three most useful changes they asked for are written in this file.
-- The client's files are stored outside this repository.
+**Result:** a sweet-shop report for Delhi, made from 357 Google suggestions with no search counts. It is
+stored outside this repository. The project owner asked for these changes:
+1. Keep "mithai" (the sweets) and "sweet shop" (the place) as two pages, with `mithai ki dukan`
+   searches on the shop page.
+2. Put `mithai box` and `mithai ka dabba` on one page.
+3. Show one city only: Delhi.
 
-**So far, 30 December 2026:** a practice sweet-shop report was made from 357 Google suggestions and is
-stored outside this repository. It has no search counts. No business owner has read it yet.
+## [x] 5. Improve the report using that review
 
-## [ ] 5. Improve the report using that feedback
-
-**Done before the feedback, 30 December 2026:** the practice report suggested 163 pages, too many to
-show anyone. Each product now gets one page with sections, which gives 19. The tiffin example went
-from 12 pages to 2. The changes the business owner asks for are still to do.
-
-**Done when:**
-- The chosen changes are made and tested.
-- The owner is happy to charge for the report.
+**Result:**
+- Each product gets one page with price, location and ordering sections. The practice report went from
+  163 pages to 18, and the tiffin example from 12 to 2.
+- `--same` puts words with one meaning on one page. `--block` removes the other cities.
+- Pages are named after the product, and "delivery near me" is under Ordering.
 
 ## [ ] 6. Handle English typos
 
@@ -102,8 +100,18 @@ from 12 pages to 2. The changes the business owner asks for are still to do.
 - The owner can explain the pipeline, precision, recall and the unseen test set without notes.
 - The resume line uses only numbers that `run_eval.py` can reproduce.
 
+## [ ] 8. Show the report to a real shop owner
+
+Use a Google Keyword Planner export if possible, so the report has search counts.
+
+**Done when:**
+- A business owner has read the report and given feedback.
+- The three most useful changes they asked for are written in this file, and made.
+- The client's files are stored outside this repository.
+- The project owner is happy to charge for the report.
+
 ## Later
 
 - Make joins not depend on the other keywords in the file.
-- Link words with the same meaning, such as `dabba` and `tiffin`.
+- Know common words with the same meaning, such as `dabba` and `tiffin`, without `--same`.
 - Support more Indian languages.

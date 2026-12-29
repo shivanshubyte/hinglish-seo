@@ -7,7 +7,7 @@ import os
 import sys
 from pathlib import Path
 
-from .cluster import group_pages, has_topic, judge, merge_variants
+from .cluster import group_pages, has_topic, judge, merge_variants, same_seeds
 from .lexicon import BLOCKED
 from .normalize import has_other_script, phrase_key
 from .report import render_html, write_csv
@@ -30,6 +30,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--name", default="your business", help="business name for the report")
     parser.add_argument("--block", action="append", default=[], metavar="WORDS",
                         help="remove keywords containing this word or phrase (repeatable)")
+    parser.add_argument("--same", action="append", default=[], metavar="WORDS",
+                        help='words with one meaning, e.g. "box, dabba", to put on one page (repeatable)')
     parser.add_argument("--language", choices=("hi", "en"), default="hi",
                         help="DataForSEO language (default: hi)")
     parser.add_argument("--limit", type=int, default=200, help="most ideas to fetch with --live")
@@ -60,8 +62,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
     if args.search is not None:
-        if args.live or args.seed or args.block:
-            parser.error("--search works on its own, without --live, --seed or --block")
+        if args.live or args.seed or args.block or args.same:
+            parser.error("--search works on its own, without --live, --seed, --block or --same")
         if has_other_script(args.search) or not phrase_key(args.search):
             parser.error("--search needs a word in Hindi, Hinglish or English")
         try:
@@ -84,6 +86,10 @@ def main(argv: list[str] | None = None) -> int:
     for words in args.block:
         if not phrase_key(words):
             parser.error(f'--block "{words}" has no words the tool can read')
+    same = [[phrase.strip() for phrase in group.split(",")] for group in args.same]
+    for text, group in zip(args.same, same):
+        if len(group) < 2 or not all(phrase_key(phrase) for phrase in group):
+            parser.error(f'--same "{text}" needs two or more words with commas between them')
     if Path(args.out).name in ("", ".."):
         parser.error("--out needs a file name")
     html_path, csv_path = output_paths(args.out)
@@ -107,8 +113,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     clusters = merge_variants(keywords)
-    judge(clusters, args.seed, BLOCKED | set(args.block))
-    pages = group_pages(clusters, args.seed)
+    judge(clusters, list(same_seeds(args.seed, same)), BLOCKED | set(args.block))
+    pages = group_pages(clusters, args.seed, same)
     html_path.write_text(render_html(args.name, args.seed, clusters, pages), encoding="utf-8")
     write_csv(csv_path, clusters, pages)
 
