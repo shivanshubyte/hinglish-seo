@@ -35,7 +35,7 @@ the first four new suggestions from each search. It did not add labels or run th
 
 A separate AI helper (Claude) added the labels on 30 December 2026. It opened only the rules above
 and the keywords, not the tool's code or results. Its session also showed it the general project notes
-in `CLAUDE.md` and some of the owner's messages, which it reported not using. These are not human
+and some of the owner's messages, which it reported not using. These are not human
 labels. The owner started labelling by voice, but those answers were not used.
 
 The owner was given 20 random pairs to check, but only glanced at them. Treat these labels as **not
