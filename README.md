@@ -38,19 +38,29 @@ Add `--block WORDS` to remove keywords containing a word or phrase, such as `--b
 
 Each pair of keywords is a yes/no question: is this the same phrase, spelled differently?
 
-| Method, on 109 unseen keywords | Precision | Recall | F1 |
+| Newest test: 140 unseen keywords (`holdout2.tsv`) | Precision | Recall | F1 |
+|---|---|---|---|
+| Fuzzy text match (0.85) | 37.5% | 28.8% | 0.326 |
+| **hinglish-keywords** | **100.0%** | **53.8%** | **0.700** |
+
+| Older test: 109 keywords (`holdout.tsv`) | Precision | Recall | F1 |
 |---|---|---|---|
 | Fuzzy text match (0.85) | 83.3% | 37.2% | 0.515 |
 | **hinglish-keywords** | **100.0%** | **88.3%** | **0.938** |
+
+On the newest test it made no wrong joins, but found only 28 of the 52 pairs it should join. Most
+misses come from a few words: `lehenga`, and `fridge` and `makeup` written in Hindi script.
 
 Run `python eval/run_eval.py --errors` to reproduce this and see every mistake.
 
 Read these numbers with care:
 
-- The test set is small, and Claude (an AI) drafted the labels. A Hindi speaker should review them.
-- The rules were tuned on `dev.tsv` only. The table is the first score on `holdout.tsv`.
+- Both tests are small, and Claude (an AI) made the labels. No person has checked the `holdout2.tsv`
+  labels yet. A Hindi speaker should review them.
+- The rules were tuned on `dev.tsv` only. Each table is the first score on that file.
+- The `holdout2.tsv` labels were committed before scoring. See `eval/LABELS.md`.
 - Fuzzy matching cannot link Hindi script to Roman script, which lowers its recall.
-- If you fix a mistake found in `holdout.tsv`, that file is no longer unseen. Label new keywords
+- If you fix a mistake found in a test file, that file is no longer unseen. Label new keywords
   before you publish a new score.
 
 ## How it works
