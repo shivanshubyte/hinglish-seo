@@ -8,6 +8,9 @@
   The dataset's `test` lexicon is left out on purpose, so it can be used as an unseen test.
 - `extra_words.tsv` holds common shop words missing from Dakshina. Claude (an AI) wrote them. It is
   covered by this project's MIT licence.
+- `real_words.txt` holds real English words that look like typos, such as `horse` for `house`. They
+  come from Webster's Second International (1934), which is in the public domain.
+  `scripts/build_real_words.py` makes it. Run it again after changing the English word list.
 
-Each line is a Hindi word, a Tab, then its spellings with the most common first. In
+Each line of a `.tsv` file is a Hindi word, a Tab, then its spellings with the most common first. In
 `hindi_words.tsv` the number after each spelling is how many people typed it that way.

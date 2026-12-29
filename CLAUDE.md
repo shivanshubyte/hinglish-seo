@@ -38,6 +38,7 @@ Run the tests and the accuracy score after every change to `src/`.
 |---|---|
 | `src/hinglish_keywords/normalize.py` | Turns each word into a spelling key |
 | `src/hinglish_keywords/lexicon.py` | Word lists and exceptions |
+| `src/hinglish_keywords/typos.py` | Fixes one-letter typos of listed English words |
 | `src/hinglish_keywords/cluster.py` | Joins spellings, filters keywords, groups them into pages |
 | `src/hinglish_keywords/sources.py` | Reads CSV files and the paid DataForSEO API |
 | `src/hinglish_keywords/report.py` | Writes the HTML report and the CSV |

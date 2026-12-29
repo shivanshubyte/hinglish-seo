@@ -41,7 +41,7 @@ mask meter mirror mixer necklace needle normal oven packet painting pasta pencil
 pillow pipe plate plumbing pocket poster powder printer pump rack robber roller rubber
 sandal sandals sheep sheet ship slipper slippers sleeper sleepers socks spare speaker spray
 stand sticker stickers stove strap sugar supplier syrup tablet tablets ticket tickets towel tray
-trouser trousers umbrella vine wallet welding wheel wine wire zip spelling boxes
+trouser trousers umbrella vine wallet welding wheel wine wire zip spelling boxes stats
 """.split())
 
 # Irregular spellings that sound rules cannot join. Value is the shared key.
@@ -70,6 +70,18 @@ ALIASES = {
 }
 # "men" is a real search word ("men shoes"); do not read it as "mein".
 del ALIASES["men"]
+
+# Common misspellings that the one-letter rule in typos.py cannot fix safely.
+_KNOWN_TYPOS = {
+    "restaurant": "resturant resturent restorent restaurent",
+    "wedding": "weding", "plumber": "plumer plumbar", "mobile": "mobail moblie mobil",
+    "laptop": "leptop labtop", "beauty": "beuty buety",
+    "jewelry": "jwellery jwelry jewellary jewelary jwellary",
+    "photographer": "photografer fotographer", "business": "bussiness buisness busines",
+    "tuition": "tution", "catering": "katering", "coaching": "coching",
+    "furniture": "furnitur farniture", "electrician": "electrition", "medicine": "medicin medicen",
+}
+ALIASES |= {typo: word for word, typos in _KNOWN_TYPOS.items() for typo in typos.split()}
 
 # Pairs that the vowel rules would wrongly join.
 DISTINCT = {

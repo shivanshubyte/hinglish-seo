@@ -5,7 +5,7 @@ Keyword tools list these as separate rows. This one joins them, drops irrelevant
 tells a business which web pages to build.
 
 ```
-28 keywords -> 22 unique searches -> 2 pages
+28 keywords -> 21 unique searches -> 2 pages
 ```
 
 ## Try it
@@ -87,8 +87,9 @@ Read these numbers with care:
 2. **Fold.** Spellings that sound alike get one key (`sabzi`, `sabji` → `sabji`). Known English
    words are left alone, so `sale` and `sell` stay apart.
 3. **Join.** Long words that differ by one inner vowel are merged (`mehndi`, `mehandi`).
-4. **Filter.** Each keyword is marked keep, check or remove, with a reason.
-5. **Group.** Each `--seed` is a product and gets one page, with sections for prices, location and
+4. **Fix typos.** `tifin` joins `tiffin`, unless the word is a real English or Hindi word itself.
+5. **Filter.** Each keyword is marked keep, check or remove, with a reason.
+6. **Group.** Each `--seed` is a product and gets one page, with sections for prices, location and
    ordering. A theme such as `rakhi` or `box` gets its own page if at least 3 searches mention it.
 
 Variant volumes are not added up, because a keyword source may report one shared number for
@@ -100,7 +101,8 @@ close spellings. The largest is used.
   files have few such pairs, so 100% precision does not mean the tool never joins wrongly.
 - English words in Hindi script are only joined if they are in the word list.
 - Whether two words join can sometimes depend on the other keywords in the file.
-- English typos such as `tifin` are not corrected.
+- English typos are fixed only when one letter is wrong (`tifin`) or the misspelling is listed. Short
+  words, and words that could be Hindi or another English word, are left alone.
 - Words with the same meaning (`dabba`, `tiffin`) are linked only if you say so with `--same`.
 - The 3-search rule for theme pages is a simple choice, not a measured one. Check the page list by eye.
 - Only Hindi, Hinglish and English are supported.

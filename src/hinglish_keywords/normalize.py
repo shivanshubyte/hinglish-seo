@@ -12,9 +12,11 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections import defaultdict
 from functools import lru_cache
 
 from .lexicon import AFTER_ENGLISH_MAIN, ALIASES, DISTINCT, ENGLISH, LOANWORDS
+from .typos import hindi_spellings, meant_word
 
 CONSONANTS = {
     "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "n",
@@ -125,10 +127,33 @@ def fold(roman: str) -> str:
     return roman
 
 
+@lru_cache(maxsize=1)
+def _hindi_sounds() -> dict[str, list[frozenset[str]]]:
+    """Every sound in the Hindi dictionary, with the spellings of the words that have it."""
+    sounds = defaultdict(list)
+    for spellings in hindi_spellings():
+        for sound in {fold(s) for s in spellings}:
+            sounds[sound].append(spellings)
+    return sounds
+
+
+def _typo_of(word: str) -> str | None:
+    """Return the English word that was meant, unless the word sounds like a Hindi one.
+
+    A Hindi entry that also lists the English word is the same word: रेस्टोरेंट has both
+    "restaurant" and "resturant".
+    """
+    meant = meant_word(word)
+    if meant and all(meant in spellings for spellings in _hindi_sounds().get(fold(word), [])):
+        return meant
+    return None
+
+
 @lru_cache(maxsize=50_000)
 def word_key(word: str) -> str:
     """Return the spelling key for one token from `tokenize`."""
-    if DEVANAGARI.match(word):
+    hindi = bool(DEVANAGARI.match(word))
+    if hindi:
         composed = unicodedata.normalize("NFC", word).replace(NUKTA, "")
         if composed in LOANWORDS:
             return LOANWORDS[composed]
@@ -140,6 +165,9 @@ def word_key(word: str) -> str:
         return DISTINCT[word]
     if word in ENGLISH or word.isdigit():
         return word
+    meant = None if hindi else _typo_of(word)
+    if meant:
+        return ALIASES.get(meant, meant)
     return fold(word)
 
 

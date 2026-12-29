@@ -85,13 +85,19 @@ stored outside this repository. The project owner asked for these changes:
 - `--same` puts words with one meaning on one page. `--block` removes the other cities.
 - Pages are named after the product, and "delivery near me" is under Ordering.
 
-## [ ] 6. Handle English typos
+## [x] 6. Handle English typos
 
 `tifin` should join `tiffin`, but `sale` and `sell` must stay apart.
 
 **Done when:**
 - Tests cover typos that should join and real words that should not.
 - Precision has not dropped.
+
+**Result, 30 December 2026:** precision is still 100% on all three keyword files. These files have no
+typos in them, so the rule was also checked on other text:
+- 4,502 spellings of Hindi words typed by people (Dakshina test set): 1 wrongly changed, `charton`.
+- 19,171 different words from the manuals and Python code on a Mac: 11 changed, mostly code names.
+  `stats` was a real mistake and is now protected.
 
 ## [ ] 7. Get it ready for a resume
 
