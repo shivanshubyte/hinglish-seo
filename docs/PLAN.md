@@ -5,7 +5,7 @@ Do the tasks in order. Each one is finished only when everything under "Done whe
 **Starting point (version 0.1.0):** 36 tests pass. On 109 unseen keywords the tool scores 100%
 precision, 88.3% recall and 0.938 F1.
 
-## [ ] 1. Put the project on GitHub
+## [x] 1. Put the project on GitHub
 
 Create the repository and make sure the automatic tests run there.
 
@@ -22,8 +22,8 @@ A new set must exist first.
 
 1. The owner writes down the labelling rules. Decide the unclear cases, such as `paisa` / `paise`
    (currently the same) and `kapda` / `kapde` (currently different).
-2. The owner collects at least 100 real keywords from several kinds of business, for example from
-   Google's search suggestions.
+2. Collect at least 100 real keywords from several kinds of business. Done: Claude collected them
+   from Google's search suggestions, without labels.
 3. The owner labels them without running the tool.
 4. Save them as `eval/holdout2.tsv` and add the file to `run_eval.py`.
 5. Score once, and write down the result before changing any rule.

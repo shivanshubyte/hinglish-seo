@@ -13,8 +13,8 @@ tells a business which web pages to build.
 You need Python 3.10 or newer. There are no other dependencies.
 
 ```bash
-git clone https://github.com/shivanshubyte/hinglish-keywords.git
-cd hinglish-keywords
+git clone https://github.com/shivanshubyte/hinglish-seo.git
+cd hinglish-seo
 pip install -e .
 hinglish-keywords examples/tiffin.csv --seed "ghar ka khana" --seed "tiffin service" --name "Asha Tiffins"
 ```
